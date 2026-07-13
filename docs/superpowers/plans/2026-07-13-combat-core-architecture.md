@@ -2,15 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the reusable core architecture from `docs/superpowers/specs/2026-07-13-combat-core-architecture-design.md`: a shared FSM used by both Player and Enemy, a hand-rolled Behavior Tree for enemy decision-making, and an Animator-abstraction hook — proven end-to-end with one representative state pair on each side (Player: Idle/Move, Enemy: Idle/Chase).
+**Goal:** Build the reusable core architecture from `docs/superpowers/specs/2026-07-13-combat-core-architecture-design.md`: a shared FSM used by both Player and Enemy, a hand-rolled Behavior Tree for enemy decision-making, a common `ActorBase`/`IInputActor` actor layer, and an Animator-abstraction hook — proven end-to-end with one representative state pair on each side (Player: Idle/Move, Enemy: Idle/Chase).
 
-**Architecture:** `Core` is a Unity-independent C# assembly holding `IState`/`StateMachine<TOwner>` (FSM) and `Node`/`Sequence`/`Selector`/`ActionNode`/`ConditionNode` (BT), both fully unit-testable in EditMode without any GameObject. `Player` and `Enemy` assemblies each define a small state-context interface (`IPlayerStateContext` / `IEnemyStateContext`) that a thin `MonoBehaviour` implements, so the actual state-transition logic is tested against a fake context instead of a real `Animator`/`GameObject`. The enemy adds a `EnemyBrain` (BT) layer on top of its `StateMachine` — the BT decides *what* to do, the FSM executes it and drives animation, exactly as decided in the design doc.
+**Architecture:** `Core` is a Unity-independent C# assembly holding `IState`/`StateMachine<TOwner>` (FSM) and `Node`/`Sequence`/`Selector`/`ActionNode`/`ConditionNode` (BT), both fully unit-testable in EditMode without any GameObject. `Actor` sits on top of `Core` and defines `ActorBase` (a `MonoBehaviour` holding health, damage/death handling, and the `IAnimationDriver`) plus `IInputActor` (a small interface for actors that accept input). `Player` and `Enemy` each define a small state-context interface (`IPlayerStateContext` / `IEnemyStateContext`) — implemented by `ActorPlayer : ActorBase, IPlayerStateContext, IInputActor` and `ActorMonster : ActorBase, IEnemyStateContext` respectively — so the actual state-transition logic is tested against a fake context instead of a real `Animator`/`GameObject`. The enemy adds an `EnemyBrain` (BT) layer on top of its `StateMachine` — the BT decides *what* to do, the FSM executes it and drives animation, exactly as decided in the design doc.
 
-Only Idle/Move (Player) and Idle/Chase (Enemy) are implemented here. The remaining states named in the design doc (Jump, Fall, Dodge, Dash, Attack, SkillState, HitState, DeadState, ranged-enemy Attack) all follow the identical pattern shown here but depend on physics/collision/input wiring and art that don't exist in this project yet — stubbing them now would just be empty classes with no real behavior to verify. They belong in a follow-up plan once movement/combat feel work starts.
+Only Idle/Move (Player) and Idle/Chase (Enemy) are implemented here. The remaining states named in the design doc (Jump, Fall, Dodge, Dash, Attack, SkillState, HitState, DeadState, ranged-enemy Attack) all follow the identical pattern shown here but depend on physics/collision/input wiring and art that don't exist in this project yet — stubbing them now would just be empty classes with no real behavior to verify. They belong in a follow-up plan once movement/combat feel work starts. The `BattleManager` actor registry/input-routing layer (`BaseManagement`, `ActorManagement`, `InputManagement`) sketched during design review is also out of scope here — it's needed once the wave system has to track how many enemies are alive, so it belongs with that follow-up spec.
 
 **Tech Stack:** Unity 6000.0.27f1, C# (no MonoBehaviour dependency in `Core`), Unity Test Framework (NUnit) in EditMode, verified via `Unity.exe -runTests -batchmode`.
 
 **Test execution note:** Unity's batchmode Editor takes real time to boot/compile (30s–2min per invocation with an existing `Library/`). To keep this practical, each task batches all of that unit's tests into one file and runs Unity once for RED, once for GREEN — not once per individual test.
+
+**Branch note:** Implementing directly on `master` (solo portfolio project) — confirmed with the user.
 
 ---
 
@@ -18,6 +20,7 @@ Only Idle/Move (Player) and Idle/Chase (Enemy) are implemented here. The remaini
 
 **Files:**
 - Create: `Assets/Scripts/Core/Core.asmdef`
+- Create: `Assets/Scripts/Actor/Actor.asmdef`
 - Create: `Assets/Scripts/Player/Player.asmdef`
 - Create: `Assets/Scripts/Enemy/Enemy.asmdef`
 - Create: `Assets/Tests/EditMode/EditModeTests.asmdef`
@@ -41,14 +44,36 @@ Only Idle/Move (Player) and Idle/Chase (Enemy) are implemented here. The remaini
 }
 ```
 
-- [ ] **Step 2: Create `Assets/Scripts/Player/Player.asmdef`**
+- [ ] **Step 2: Create `Assets/Scripts/Actor/Actor.asmdef`**
+
+```json
+{
+    "name": "Actor",
+    "rootNamespace": "",
+    "references": [
+        "Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
+```
+
+- [ ] **Step 3: Create `Assets/Scripts/Player/Player.asmdef`**
 
 ```json
 {
     "name": "Player",
     "rootNamespace": "",
     "references": [
-        "Core"
+        "Core",
+        "Actor"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -62,14 +87,15 @@ Only Idle/Move (Player) and Idle/Chase (Enemy) are implemented here. The remaini
 }
 ```
 
-- [ ] **Step 3: Create `Assets/Scripts/Enemy/Enemy.asmdef`**
+- [ ] **Step 4: Create `Assets/Scripts/Enemy/Enemy.asmdef`**
 
 ```json
 {
     "name": "Enemy",
     "rootNamespace": "",
     "references": [
-        "Core"
+        "Core",
+        "Actor"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -83,7 +109,7 @@ Only Idle/Move (Player) and Idle/Chase (Enemy) are implemented here. The remaini
 }
 ```
 
-- [ ] **Step 4: Create `Assets/Tests/EditMode/EditModeTests.asmdef`**
+- [ ] **Step 5: Create `Assets/Tests/EditMode/EditModeTests.asmdef`**
 
 ```json
 {
@@ -91,6 +117,7 @@ Only Idle/Move (Player) and Idle/Chase (Enemy) are implemented here. The remaini
     "rootNamespace": "",
     "references": [
         "Core",
+        "Actor",
         "Player",
         "Enemy",
         "UnityEngine.TestRunner",
@@ -114,7 +141,7 @@ Only Idle/Move (Player) and Idle/Chase (Enemy) are implemented here. The remaini
 }
 ```
 
-- [ ] **Step 5: Verify the project still compiles cleanly**
+- [ ] **Step 6: Verify the project still compiles cleanly**
 
 Run:
 ```bash
@@ -128,11 +155,11 @@ grep -c "error CS" "/c/Steam_kos/test-run.log"
 ```
 Expected: `0`
 
-- [ ] **Step 6: Commit**
+- [ ] **Step 7: Commit**
 
 ```bash
-git add Assets/Scripts/Core/Core.asmdef Assets/Scripts/Player/Player.asmdef Assets/Scripts/Enemy/Enemy.asmdef Assets/Tests/EditMode/EditModeTests.asmdef
-git commit -m "chore: add Core/Player/Enemy assembly definitions and EditMode test assembly"
+git add Assets/Scripts/Core/Core.asmdef Assets/Scripts/Actor/Actor.asmdef Assets/Scripts/Player/Player.asmdef Assets/Scripts/Enemy/Enemy.asmdef Assets/Tests/EditMode/EditModeTests.asmdef
+git commit -m "chore: add Core/Actor/Player/Enemy assembly definitions and EditMode test assembly"
 ```
 
 ---
@@ -671,7 +698,7 @@ git commit -m "feat: add hand-rolled Behavior Tree core (Sequence/Selector/Actio
 - Create: `Assets/Scripts/Core/Animation/IAnimationDriver.cs`
 - Create: `Assets/Scripts/Core/Animation/AnimatorAnimationDriver.cs`
 
-No dedicated unit test for `AnimatorAnimationDriver`: it's a one-line delegation to `UnityEngine.Animator.Play`, and there's no Animator Controller asset in the project yet to exercise meaningfully in EditMode. The interface (`IAnimationDriver`) is what makes Player/Enemy state logic testable — it gets faked in Task 5 and Task 7's tests instead.
+No dedicated unit test for `AnimatorAnimationDriver`: it's a one-line delegation to `UnityEngine.Animator.Play`, and there's no Animator Controller asset in the project yet to exercise meaningfully in EditMode. The interface (`IAnimationDriver`) is what makes Actor/Player/Enemy state logic testable — it gets faked in later tasks' tests instead.
 
 - [ ] **Step 1: Create `IAnimationDriver`**
 
@@ -728,7 +755,186 @@ git commit -m "feat: add IAnimationDriver abstraction over UnityEngine.Animator"
 
 ---
 
-## Task 5: Player States (Idle/Move)
+## Task 5: Actor Base Layer (`ActorBase` + `IInputActor`)
+
+**Files:**
+- Create: `Assets/Scripts/Actor/ActorBase.cs`
+- Create: `Assets/Scripts/Actor/IInputActor.cs`
+- Test: `Assets/Tests/EditMode/Actor/ActorBaseTests.cs`
+
+`ActorBase` is a `MonoBehaviour`, so its lifecycle (`Awake`) only runs when a component is actually added to a `GameObject` — Unity invokes `Awake` immediately when `AddComponent<T>()` is called, even outside Play Mode, so EditMode tests can exercise it directly without a full Play Mode session.
+
+- [ ] **Step 1: Create `IInputActor` (declarative, no test needed)**
+
+`Assets/Scripts/Actor/IInputActor.cs`:
+```csharp
+using UnityEngine;
+
+namespace Actor
+{
+    public interface IInputActor
+    {
+        void SetMoveInput(Vector2 input);
+    }
+}
+```
+
+- [ ] **Step 2: Write failing tests for `ActorBase`**
+
+`Assets/Tests/EditMode/Actor/ActorBaseTests.cs`:
+```csharp
+using NUnit.Framework;
+using UnityEngine;
+using Actor;
+
+namespace Actor.Tests
+{
+    public class ActorBaseTests
+    {
+        private class TestActor : ActorBase
+        {
+            public int DieCallCount;
+
+            protected override void Die()
+            {
+                DieCallCount++;
+            }
+        }
+
+        [Test]
+        public void Awake_SetsCurrentHealthToMaxHealth()
+        {
+            var actor = new GameObject(nameof(TestActor)).AddComponent<TestActor>();
+
+            Assert.AreEqual(actor.MaxHealth, actor.CurrentHealth);
+        }
+
+        [Test]
+        public void TakeDamage_ReducesCurrentHealth()
+        {
+            var actor = new GameObject(nameof(TestActor)).AddComponent<TestActor>();
+            var expected = actor.MaxHealth - 30;
+
+            actor.TakeDamage(30);
+
+            Assert.AreEqual(expected, actor.CurrentHealth);
+        }
+
+        [Test]
+        public void TakeDamage_CannotReduceBelowZero()
+        {
+            var actor = new GameObject(nameof(TestActor)).AddComponent<TestActor>();
+
+            actor.TakeDamage(actor.MaxHealth + 1000);
+
+            Assert.AreEqual(0, actor.CurrentHealth);
+        }
+
+        [Test]
+        public void TakeDamage_HealthReachesZero_CallsDieOnce()
+        {
+            var actor = new GameObject(nameof(TestActor)).AddComponent<TestActor>();
+
+            actor.TakeDamage(actor.MaxHealth);
+
+            Assert.AreEqual(1, actor.DieCallCount);
+        }
+
+        [Test]
+        public void TakeDamage_AfterDeath_DoesNotCallDieAgain()
+        {
+            var actor = new GameObject(nameof(TestActor)).AddComponent<TestActor>();
+            actor.TakeDamage(actor.MaxHealth);
+
+            actor.TakeDamage(10);
+
+            Assert.AreEqual(1, actor.DieCallCount);
+        }
+
+        [Test]
+        public void IsDead_ReturnsTrueWhenHealthIsZero()
+        {
+            var actor = new GameObject(nameof(TestActor)).AddComponent<TestActor>();
+
+            actor.TakeDamage(actor.MaxHealth);
+
+            Assert.IsTrue(actor.IsDead);
+        }
+    }
+}
+```
+
+- [ ] **Step 3: Run tests, verify RED (compile failure — `ActorBase` doesn't exist yet)**
+
+Run:
+```bash
+"/c/Program Files/Unity 6000.0.27f1/Editor/Unity.exe" -runTests -batchmode -projectPath "/c/Steam_kos" -testResults "/c/Steam_kos/TestResults.xml" -testPlatform EditMode -logFile "/c/Steam_kos/test-run.log" -quit
+```
+Expected: `test-run.log` contains `error CS0246` referencing `ActorBase`.
+
+- [ ] **Step 4: Implement `ActorBase`**
+
+`Assets/Scripts/Actor/ActorBase.cs`:
+```csharp
+using Core.Animation;
+using UnityEngine;
+
+namespace Actor
+{
+    public abstract class ActorBase : MonoBehaviour
+    {
+        [SerializeField] private Animator m_animator;
+        [SerializeField] private int m_maxHealth = 100;
+
+        public int MaxHealth => m_maxHealth;
+        public int CurrentHealth { get; private set; }
+        public bool IsDead => CurrentHealth <= 0;
+        public IAnimationDriver AnimationDriver { get; private set; }
+
+        protected virtual void Awake()
+        {
+            AnimationDriver = new AnimatorAnimationDriver(m_animator);
+            CurrentHealth = m_maxHealth;
+        }
+
+        public void TakeDamage(int amount)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+
+            CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
+
+            if (IsDead)
+            {
+                Die();
+            }
+        }
+
+        protected virtual void Die() { }
+    }
+}
+```
+
+- [ ] **Step 5: Run tests, verify GREEN**
+
+Run:
+```bash
+"/c/Program Files/Unity 6000.0.27f1/Editor/Unity.exe" -runTests -batchmode -projectPath "/c/Steam_kos" -testResults "/c/Steam_kos/TestResults.xml" -testPlatform EditMode -logFile "/c/Steam_kos/test-run.log" -quit
+```
+Expected: `TestResults.xml` root element has `result="Passed"` and `failed="0"`.
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add Assets/Scripts/Actor/ActorBase.cs Assets/Scripts/Actor/IInputActor.cs Assets/Tests/EditMode/Actor
+git commit -m "feat: add ActorBase (health/damage/death, AnimationDriver) and IInputActor"
+```
+
+---
+
+## Task 6: Player States (Idle/Move)
 
 **Files:**
 - Create: `Assets/Scripts/Player/IPlayerStateContext.cs`
@@ -928,47 +1134,45 @@ git commit -m "feat: add Player Idle/Move states driven by shared FSM"
 
 ---
 
-## Task 6: PlayerController Wiring
+## Task 7: ActorPlayer Wiring
 
 **Files:**
-- Create: `Assets/Scripts/Player/PlayerController.cs`
+- Create: `Assets/Scripts/Player/ActorPlayer.cs`
 
-This is thin `MonoBehaviour` wiring with no branching logic of its own (all decisions live in the already-tested states), so it isn't unit tested here. Actual New Input System wiring (reading `InputSystem_Actions.inputactions` and calling `SetMoveInput`) and attaching a real `Animator`/Animator Controller happen in the next plan once movement/input work starts — this step only proves the FSM boots and ticks correctly inside a `MonoBehaviour` lifecycle.
+This is thin `MonoBehaviour` wiring with no branching logic of its own (all decisions live in the already-tested states), so it isn't unit tested here. Actual New Input System wiring (reading `InputSystem_Actions.inputactions` and calling `SetMoveInput`) and attaching a real `Animator`/Animator Controller happen in the next plan once movement/input work starts — this step only proves the FSM boots and ticks correctly inside a `MonoBehaviour` lifecycle, on top of `ActorBase`.
 
-- [ ] **Step 1: Create `PlayerController`**
+- [ ] **Step 1: Create `ActorPlayer`**
 
-`Assets/Scripts/Player/PlayerController.cs`:
+`Assets/Scripts/Player/ActorPlayer.cs`:
 ```csharp
-using Core.Animation;
+using Actor;
 using Core.FSM;
 using Player.States;
 using UnityEngine;
 
 namespace Player
 {
-    public class PlayerController : MonoBehaviour, IPlayerStateContext
+    public class ActorPlayer : ActorBase, IPlayerStateContext, IInputActor
     {
-        [SerializeField] private Animator m_animator;
-
-        public StateMachine<IPlayerStateContext> StateMachine { get; private set; }
-        public IAnimationDriver AnimationDriver { get; private set; }
         public Vector2 MoveInput { get; private set; }
 
-        private void Awake()
+        private StateMachine<IPlayerStateContext> m_stateMachine;
+
+        protected override void Awake()
         {
-            AnimationDriver = new AnimatorAnimationDriver(m_animator);
-            StateMachine = new StateMachine<IPlayerStateContext>(this);
-            StateMachine.ChangeState(new IdleState(StateMachine));
+            base.Awake();
+            m_stateMachine = new StateMachine<IPlayerStateContext>(this);
+            m_stateMachine.ChangeState(new IdleState(m_stateMachine));
         }
 
         private void Update()
         {
-            StateMachine.Tick();
+            m_stateMachine.Tick();
         }
 
         private void FixedUpdate()
         {
-            StateMachine.FixedTick();
+            m_stateMachine.FixedTick();
         }
 
         public void SetMoveInput(Vector2 input)
@@ -990,13 +1194,13 @@ Expected: `TestResults.xml` root element has `result="Passed"` and `failed="0"`.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add Assets/Scripts/Player/PlayerController.cs
-git commit -m "feat: wire PlayerController MonoBehaviour to the Player state machine"
+git add Assets/Scripts/Player/ActorPlayer.cs
+git commit -m "feat: wire ActorPlayer (ActorBase + Player state machine + IInputActor)"
 ```
 
 ---
 
-## Task 7: Enemy States + Behavior Tree (Idle/Chase)
+## Task 8: Enemy States + Behavior Tree (Idle/Chase)
 
 **Files:**
 - Create: `Assets/Scripts/Enemy/IEnemyStateContext.cs`
@@ -1274,30 +1478,27 @@ git commit -m "feat: add Enemy Idle/Chase states with BT decision layer over sha
 
 ---
 
-## Task 8: EnemyController Wiring
+## Task 9: ActorMonster Wiring
 
 **Files:**
-- Create: `Assets/Scripts/Enemy/EnemyController.cs`
+- Create: `Assets/Scripts/Enemy/ActorMonster.cs`
 
-Same rationale as Task 6: thin `MonoBehaviour` wiring, no new branching logic, not unit tested. Assigning `m_player` and a real `Animator` in a scene happens once there's an actual player prefab to point at.
+Same rationale as Task 7: thin `MonoBehaviour` wiring, no new branching logic, not unit tested. Assigning `m_player` and a real `Animator` in a scene happens once there's an actual player prefab to point at.
 
-- [ ] **Step 1: Create `EnemyController`**
+- [ ] **Step 1: Create `ActorMonster`**
 
-`Assets/Scripts/Enemy/EnemyController.cs`:
+`Assets/Scripts/Enemy/ActorMonster.cs`:
 ```csharp
-using Core.Animation;
+using Actor;
 using Core.FSM;
 using Enemy.States;
 using UnityEngine;
 
 namespace Enemy
 {
-    public class EnemyController : MonoBehaviour, IEnemyStateContext
+    public class ActorMonster : ActorBase, IEnemyStateContext
     {
-        [SerializeField] private Animator m_animator;
         [SerializeField] private Transform m_player;
-
-        public IAnimationDriver AnimationDriver { get; private set; }
 
         public float DistanceToPlayer =>
             m_player == null ? float.MaxValue : Vector3.Distance(transform.position, m_player.position);
@@ -1305,9 +1506,9 @@ namespace Enemy
         private StateMachine<IEnemyStateContext> m_stateMachine;
         private EnemyBrain m_brain;
 
-        private void Awake()
+        protected override void Awake()
         {
-            AnimationDriver = new AnimatorAnimationDriver(m_animator);
+            base.Awake();
             m_stateMachine = new StateMachine<IEnemyStateContext>(this);
             m_stateMachine.ChangeState(new IdleState(m_stateMachine));
             m_brain = new EnemyBrain(m_stateMachine);
@@ -1338,13 +1539,13 @@ Expected: `TestResults.xml` root element has `result="Passed"` and `failed="0"`.
 - [ ] **Step 3: Commit**
 
 ```bash
-git add Assets/Scripts/Enemy/EnemyController.cs
-git commit -m "feat: wire EnemyController MonoBehaviour to the Enemy BT+FSM hybrid"
+git add Assets/Scripts/Enemy/ActorMonster.cs
+git commit -m "feat: wire ActorMonster (ActorBase + Enemy BT+FSM hybrid)"
 ```
 
 ---
 
-## Task 9: Document the New Layout and Push
+## Task 10: Document the New Layout and Push
 
 **Files:**
 - Modify: `CLAUDE.md`
@@ -1354,14 +1555,14 @@ git commit -m "feat: wire EnemyController MonoBehaviour to the Enemy BT+FSM hybr
 Append this paragraph after the existing "Scripts live under `Assets/Scripts/`..." bullet:
 
 ```markdown
-- As of the combat core architecture work, `Assets/Scripts/` is split into three assemblies: `Core` (`Assets/Scripts/Core/`, no MonoBehaviour dependency — `FSM/` for `IState`/`StateMachine<TOwner>`, `BT/` for the hand-rolled Behavior Tree, `Animation/` for the `IAnimationDriver` abstraction), `Player` (`Assets/Scripts/Player/`), and `Enemy` (`Assets/Scripts/Enemy/`), each with its own `.asmdef` referencing `Core`. EditMode tests live under `Assets/Tests/EditMode/` in the `EditModeTests` assembly and run via `Unity.exe -runTests -batchmode -projectPath . -testResults <path> -testPlatform EditMode -quit`. Player/Enemy each expose a small `I*StateContext` interface implemented by their `MonoBehaviour` controller, so state-transition logic is tested against a fake context rather than a real `Animator`/`GameObject`. See `docs/superpowers/specs/2026-07-13-combat-core-architecture-design.md` for the full design.
+- As of the combat core architecture work, `Assets/Scripts/` is split into four assemblies: `Core` (`Assets/Scripts/Core/`, no MonoBehaviour dependency — `FSM/` for `IState`/`StateMachine<TOwner>`, `BT/` for the hand-rolled Behavior Tree, `Animation/` for the `IAnimationDriver` abstraction), `Actor` (`Assets/Scripts/Actor/` — `ActorBase` holding health/damage/death and the `IAnimationDriver`, plus `IInputActor` for input-capable actors), `Player` (`Assets/Scripts/Player/` — `ActorPlayer : ActorBase, IPlayerStateContext, IInputActor`), and `Enemy` (`Assets/Scripts/Enemy/` — `ActorMonster : ActorBase, IEnemyStateContext`), each `.asmdef` referencing the ones below it (`Player`/`Enemy` → `Actor` → `Core`). EditMode tests live under `Assets/Tests/EditMode/` in the `EditModeTests` assembly and run via `Unity.exe -runTests -batchmode -projectPath . -testResults <path> -testPlatform EditMode -quit`. Player/Enemy each expose a small `I*StateContext` interface implemented by their `Actor*` `MonoBehaviour`, so state-transition logic is tested against a fake context rather than a real `Animator`/`GameObject`. See `docs/superpowers/specs/2026-07-13-combat-core-architecture-design.md` for the full design.
 ```
 
 - [ ] **Step 2: Commit**
 
 ```bash
 git add CLAUDE.md
-git commit -m "docs: document Core/Player/Enemy assembly layout and EditMode test setup"
+git commit -m "docs: document Core/Actor/Player/Enemy assembly layout and EditMode test setup"
 ```
 
 - [ ] **Step 3: Push to GitHub**
