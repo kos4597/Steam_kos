@@ -2,7 +2,7 @@ using Core.FSM;
 
 namespace Player.States
 {
-    public class MoveState : IState
+    public class MoveState : IUpdatableState
     {
         private readonly StateMachine<IPlayerStateContext> m_machine;
 
@@ -13,19 +13,23 @@ namespace Player.States
 
         public void Enter()
         {
+            SetAnimation();
+        }
+
+        public void SetAnimation()
+        {
             m_machine.Owner.AnimationDriver.Play("Move");
         }
 
-        public void Tick()
+        public void ChangeState() { }
+
+        public void Update()
         {
-            if (m_machine.Owner.MoveInput.sqrMagnitude <= 0f)
-            {
-                m_machine.ChangeState(new IdleState(m_machine));
-            }
+            m_machine.Owner.Move(m_machine.Owner.MoveInput);
         }
 
-        public void FixedTick() { }
-
         public void Exit() { }
+
+        public EActorState GetState() => EActorState.Run;
     }
 }

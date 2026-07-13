@@ -17,14 +17,14 @@ namespace Core.FSM
             CurrentState?.Enter();
         }
 
-        public void Tick()
+        public void Update()
         {
-            CurrentState?.Tick();
-        }
+            CurrentState?.ChangeState();
 
-        public void FixedTick()
-        {
-            CurrentState?.FixedTick();
+            if (CurrentState is IUpdatableState updateState)
+            {
+                updateState.Update();
+            }
         }
     }
 }

@@ -13,19 +13,18 @@ namespace Player.States
 
         public void Enter()
         {
+            SetAnimation();
+        }
+
+        public void SetAnimation()
+        {
             m_machine.Owner.AnimationDriver.Play("Idle");
         }
 
-        public void Tick()
-        {
-            if (m_machine.Owner.MoveInput.sqrMagnitude > 0f)
-            {
-                m_machine.ChangeState(new MoveState(m_machine));
-            }
-        }
-
-        public void FixedTick() { }
+        public void ChangeState() { }
 
         public void Exit() { }
+
+        public EActorState GetState() => EActorState.Idle;
     }
 }

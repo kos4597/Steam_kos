@@ -3,7 +3,8 @@
     "rootNamespace": "",
     "references": [
         "Core",
-        "Actor"
+        "Actor",
+        "Manager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

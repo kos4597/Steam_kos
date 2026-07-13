@@ -1,0 +1,30 @@
+using Core.FSM;
+
+namespace Enemy.States
+{
+    public class IdleState : IState
+    {
+        private readonly StateMachine<IEnemyStateContext> m_machine;
+
+        public IdleState(StateMachine<IEnemyStateContext> machine)
+        {
+            m_machine = machine;
+        }
+
+        public void Enter()
+        {
+            SetAnimation();
+        }
+
+        public void SetAnimation()
+        {
+            m_machine.Owner.AnimationDriver.Play("Idle");
+        }
+
+        public void ChangeState() { }
+
+        public void Exit() { }
+
+        public EActorState GetState() => EActorState.Idle;
+    }
+}
