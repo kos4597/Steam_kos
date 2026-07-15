@@ -18,7 +18,7 @@ namespace Player.States
 
         public void SetAnimation()
         {
-            m_machine.Owner.AnimationDriver.Play("Move");
+            m_machine.Owner.AnimationDriver.Play("Run");
         }
 
         public void ChangeState() { }

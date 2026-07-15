@@ -18,7 +18,7 @@ namespace Enemy.States
 
         public void SetAnimation()
         {
-            m_machine.Owner.AnimationDriver.Play("Chase");
+            m_machine.Owner.AnimationDriver.Play("CHASE");
         }
 
         public void ChangeState() { }

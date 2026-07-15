@@ -18,7 +18,7 @@ namespace Enemy.States
 
         public void SetAnimation()
         {
-            m_machine.Owner.AnimationDriver.Play("Idle");
+            m_machine.Owner.AnimationDriver.Play("IDLE");
         }
 
         public void ChangeState() { }

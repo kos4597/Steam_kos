@@ -14,6 +14,10 @@ namespace Management
             if (m_receiver != null)
             {
                 m_receiver.MoveInputChanged += HandleMoveInput;
+                m_receiver.JumpPressed += HandleJump;
+                m_receiver.JumpReleased += HandleJumpReleased;
+                m_receiver.AttackPressed += HandleAttack;
+                m_receiver.RollPressed += HandleRoll;
             }
         }
 
@@ -45,6 +49,26 @@ namespace Management
         private void HandleMoveInput(Vector2 value)
         {
             m_inputActor?.SetMoveInput(value);
+        }
+
+        private void HandleJump()
+        {
+            m_inputActor?.Jump();
+        }
+
+        private void HandleJumpReleased()
+        {
+            m_inputActor?.JumpCanceled();
+        }
+
+        private void HandleAttack()
+        {
+            m_inputActor?.Attack();
+        }
+
+        private void HandleRoll()
+        {
+            m_inputActor?.Roll();
         }
     }
 }

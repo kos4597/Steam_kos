@@ -11,10 +11,36 @@ namespace Management
     public class PlayerInputReceiver : MonoBehaviour
     {
         public event Action<Vector2> MoveInputChanged;
+        public event Action JumpPressed;
+        public event Action JumpReleased;
+        public event Action AttackPressed;
+        public event Action RollPressed;
 
         private void OnMove(InputValue value)
         {
             MoveInputChanged?.Invoke(value.Get<Vector2>());
+        }
+
+        private void OnJump(InputValue value)
+        {
+            if (value.isPressed)
+            {
+                JumpPressed?.Invoke();
+            }
+            else
+            {
+                JumpReleased?.Invoke();
+            }
+        }
+
+        private void OnAttack(InputValue value)
+        {
+            AttackPressed?.Invoke();
+        }
+
+        private void OnRoll(InputValue value)
+        {
+            RollPressed?.Invoke();
         }
     }
 }
