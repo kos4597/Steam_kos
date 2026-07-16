@@ -15,6 +15,9 @@ namespace Management
         public event Action JumpReleased;
         public event Action AttackPressed;
         public event Action RollPressed;
+        public event Action BlockPressed;
+        public event Action BlockReleased;
+        public event Action SkillPressed;
 
         private void OnMove(InputValue value)
         {
@@ -41,6 +44,23 @@ namespace Management
         private void OnRoll(InputValue value)
         {
             RollPressed?.Invoke();
+        }
+
+        private void OnBlock(InputValue value)
+        {
+            if (value.isPressed)
+            {
+                BlockPressed?.Invoke();
+            }
+            else
+            {
+                BlockReleased?.Invoke();
+            }
+        }
+
+        private void OnSkill(InputValue value)
+        {
+            SkillPressed?.Invoke();
         }
     }
 }

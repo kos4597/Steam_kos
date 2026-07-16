@@ -13,6 +13,9 @@ namespace Core.Animation
 
         public void Play(string stateName)
         {
+            if (m_animator == null)
+                return;
+
             m_animator.Play(stateName);
         }
     }

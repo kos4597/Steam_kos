@@ -2,7 +2,7 @@ using Core.FSM;
 
 namespace Enemy.States
 {
-    public class ChaseState : IState
+    public class ChaseState : IUpdatableState
     {
         private readonly StateMachine<IEnemyStateContext> m_machine;
 
@@ -22,6 +22,11 @@ namespace Enemy.States
         }
 
         public void ChangeState() { }
+
+        public void Update()
+        {
+            m_machine.Owner.ChaseTarget(m_machine.Owner.Data.ChaseSpeed);
+        }
 
         public void Exit() { }
 

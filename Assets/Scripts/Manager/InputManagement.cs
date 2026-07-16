@@ -18,6 +18,9 @@ namespace Management
                 m_receiver.JumpReleased += HandleJumpReleased;
                 m_receiver.AttackPressed += HandleAttack;
                 m_receiver.RollPressed += HandleRoll;
+                m_receiver.BlockPressed += HandleBlock;
+                m_receiver.BlockReleased += HandleBlockReleased;
+                m_receiver.SkillPressed += HandleSkill;
             }
         }
 
@@ -69,6 +72,21 @@ namespace Management
         private void HandleRoll()
         {
             m_inputActor?.Roll();
+        }
+
+        private void HandleBlock()
+        {
+            m_inputActor?.Block();
+        }
+
+        private void HandleBlockReleased()
+        {
+            m_inputActor?.BlockCanceled();
+        }
+
+        private void HandleSkill()
+        {
+            m_inputActor?.UseSkill();
         }
     }
 }

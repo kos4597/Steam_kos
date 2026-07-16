@@ -4,9 +4,9 @@ namespace Player.States
 {
     public class RollState : IState
     {
-        private readonly StateMachine<IPlayerStateContext> m_machine;
+        private readonly StateMachine<ActorPlayer> m_machine;
 
-        public RollState(StateMachine<IPlayerStateContext> machine)
+        public RollState(StateMachine<ActorPlayer> machine)
         {
             m_machine = machine;
         }

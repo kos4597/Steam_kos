@@ -3,14 +3,17 @@ using UnityEngine;
 public enum EActorState
 {
     None = -1,
+    Spawn,
     Idle,
     Run,
     Jump,
     Fall,
     Roll,
+    Block,
     Hit,
     Dead,
     Attack,
+    Skill,
     Max,
 }
 

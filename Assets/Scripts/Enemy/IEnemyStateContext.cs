@@ -6,5 +6,11 @@ namespace Enemy
     {
         float DistanceToPlayer { get; }
         IAnimationDriver AnimationDriver { get; }
+        MonsterData Data { get; }
+        bool CanAttack { get; }
+
+        void ChaseTarget(float speed);
+        void SpawnAttackProjectile();
+        void StartAttackCooldown();
     }
 }

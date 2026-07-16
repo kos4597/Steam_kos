@@ -4,9 +4,9 @@ namespace Player.States
 {
     public class IdleState : IState
     {
-        private readonly StateMachine<IPlayerStateContext> m_machine;
+        private readonly StateMachine<ActorPlayer> m_machine;
 
-        public IdleState(StateMachine<IPlayerStateContext> machine)
+        public IdleState(StateMachine<ActorPlayer> machine)
         {
             m_machine = machine;
         }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Actor;
 
@@ -5,6 +6,8 @@ namespace Management
 {
     public class ActorManagement : BaseManagement
     {
+        public event Action<ActorBase> OnActorDead;
+
         private readonly Dictionary<string, ActorBase> m_actorDic = new();
 
         public override void Init() { }
@@ -34,6 +37,11 @@ namespace Management
         public ActorBase GetActor(string key)
         {
             return m_actorDic.TryGetValue(key, out var actor) ? actor : null;
+        }
+
+        public void NotifyActorDead(ActorBase actor)
+        {
+            OnActorDead?.Invoke(actor);
         }
     }
 }

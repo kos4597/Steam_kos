@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using Core.Animation;
+using Management;
 using UnityEngine;
 
 namespace Actor
@@ -7,35 +10,100 @@ namespace Actor
     {
         [SerializeField] private Animator m_animator;
         [SerializeField] private SpriteRenderer m_spriteRenderer;
+        [SerializeField] private bool m_spriteFacesLeftByDefault;
+        [SerializeField] private int m_maxHealth = 5;
+
         public Vector2 Direction => m_Direction;
-
         protected Vector2 m_Direction;
-        [SerializeField] private int m_maxHealth = 100;
 
-        public int MaxHealth => m_maxHealth;
-        public int CurrentHealth { get; private set; }
-        public bool IsDead => CurrentHealth <= 0;
-        public IAnimationDriver AnimationDriver { get; private set; }
+        private readonly Dictionary<Type, FeatureBase> m_features = new();
+        private readonly List<FeatureBase> m_featureOrder = new();
+
+        public int MaxHealth => GetFeature<HitFeature>()?.MaxHealth ?? m_maxHealth;
+        public int CurrentHealth => GetFeature<HitFeature>()?.CurrentHealth ?? 0;
+        public bool IsDead => GetFeature<HitFeature>()?.IsDead ?? true;
+        public IAnimationDriver AnimationDriver => GetFeature<AnimFeature>()?.AnimationDriver;
 
         protected virtual void Awake()
         {
-            AnimationDriver = new AnimatorAnimationDriver(m_animator);
-            CurrentHealth = m_maxHealth;
             m_Direction = Vector2.right;
+            SetupFeatures();
+        }
+
+        protected virtual void Start()
+        {
+            BattleManager.Instance.GetManagement<ActorManagement>()?.RegisterActor(GetActorKey(), this);
+        }
+
+        protected virtual void OnDestroy()
+        {
+            BattleManager.Instance.GetManagement<ActorManagement>()?.UnregisterActor(GetActorKey());
+        }
+
+        private string GetActorKey() => GetInstanceID().ToString();
+
+        private void Update()
+        {
+            foreach (var feature in m_featureOrder)
+            {
+                feature.UpdateFeature(Time.deltaTime);
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            foreach (var feature in m_featureOrder)
+            {
+                feature.FixedUpdateFeature(Time.fixedDeltaTime);
+            }
+        }
+
+        protected virtual void SetupFeatures()
+        {
+            AddFeature(new HitFeature(this, m_maxHealth));
+            AddFeature(new AnimFeature(this, m_animator));
+        }
+
+        protected TFeature AddFeature<TFeature>(TFeature feature) where TFeature : FeatureBase
+        {
+            m_features[typeof(TFeature)] = feature;
+            m_featureOrder.Add(feature);
+            feature.Init();
+            return feature;
+        }
+
+        public TFeature GetFeature<TFeature>() where TFeature : FeatureBase
+        {
+            return m_features.TryGetValue(typeof(TFeature), out var feature) ? (TFeature)feature : null;
         }
 
         public void TakeDamage(int amount)
         {
-            if (IsDead)
+            GetFeature<HitFeature>()?.TakeDamage(amount);
+        }
+
+        public virtual void OnHit() { }
+
+        public virtual void OnDeath()
+        {
+            BattleManager.Instance.GetManagement<ActorManagement>()?.NotifyActorDead(this);
+        }
+
+        public void SetSprite(Sprite sprite)
+        {
+            if (m_spriteRenderer != null)
             {
-                return;
+                m_spriteRenderer.sprite = sprite;
             }
+        }
 
-            CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
-
-            if (IsDead)
+        public void SetAlpha(float alpha)
+        {
+            if (m_spriteRenderer != null)
             {
-                Die();
+                Color color = m_spriteRenderer.color;
+                color.a = alpha;
+                m_spriteRenderer.color = color;
             }
         }
 
@@ -55,10 +123,9 @@ namespace Actor
         {
             if (m_spriteRenderer != null)
             {
-                m_spriteRenderer.flipX = m_Direction.x < 0f;
+                bool facingLeft = m_Direction.x < 0f;
+                m_spriteRenderer.flipX = m_spriteFacesLeftByDefault ? !facingLeft : facingLeft;
             }
         }
-
-        protected virtual void Die() { }
     }
 }

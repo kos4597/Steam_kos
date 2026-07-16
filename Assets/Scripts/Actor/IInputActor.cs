@@ -9,5 +9,8 @@ namespace Actor
         void JumpCanceled();
         void Attack();
         void Roll();
+        void Block();
+        void BlockCanceled();
+        void UseSkill();
     }
 }

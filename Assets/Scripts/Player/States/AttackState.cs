@@ -4,10 +4,10 @@ namespace Player.States
 {
     public class AttackState : IState
     {
-        private readonly StateMachine<IPlayerStateContext> m_machine;
+        private readonly StateMachine<ActorPlayer> m_machine;
         private readonly int m_comboStep;
 
-        public AttackState(StateMachine<IPlayerStateContext> machine, int comboStep)
+        public AttackState(StateMachine<ActorPlayer> machine, int comboStep)
         {
             m_machine = machine;
             m_comboStep = comboStep;

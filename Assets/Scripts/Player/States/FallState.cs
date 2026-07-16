@@ -4,9 +4,9 @@ namespace Player.States
 {
     public class FallState : IUpdatableState
     {
-        private readonly StateMachine<IPlayerStateContext> m_machine;
+        private readonly StateMachine<ActorPlayer> m_machine;
 
-        public FallState(StateMachine<IPlayerStateContext> machine)
+        public FallState(StateMachine<ActorPlayer> machine)
         {
             m_machine = machine;
         }
@@ -25,7 +25,8 @@ namespace Player.States
 
         public void Update()
         {
-            m_machine.Owner.Move(m_machine.Owner.MoveInput);
+            var moveFeature = m_machine.Owner.GetFeature<MoveFeature>();
+            moveFeature.Move(moveFeature.MoveInput);
         }
 
         public void Exit() { }

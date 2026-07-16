@@ -5,52 +5,38 @@ using Management;
 /// <summary>
 /// 약식 모노 싱글톤 매니저
 /// </summary>
-public class BattleManager : MonoBehaviour
-{
-    private bool m_isInit = false;
-    private static BattleManager m_instance;
-    public static BattleManager Instance
-    {
-        get
-        {
-            if(m_instance == null)
-            {
-                var go = new GameObject($"[SingleTone] {nameof(BattleManager)}");
-                m_instance = go.AddComponent<BattleManager>();
-                DontDestroyOnLoad(go);
-            }
-
-            return m_instance;
-        }
-    }
-    public static bool HasInstance() => m_instance != null;
-
+public class BattleManager : MonoSingleTone<BattleManager>
+{       
     private readonly List<BaseManagement> m_managementList = new();
 
-    public void Init()
+    protected override void Init_Internal()
     {
-        if(m_isInit)
-            return;
-
         m_managementList.Add(new InputManagement());
         m_managementList.Add(new ActorManagement());
+        m_managementList.Add(new SpawnManagement());
+        m_managementList.Add(new CameraManagement());
 
         foreach (var management in m_managementList)
         {
-            management.Init();
+            management?.Init();
         }
-
-        m_isInit = true;
     }
 
+    protected override void Clear_Internal()
+    {
+        foreach(var management in m_managementList)
+        {
+            management?.Clear();
+        }
+
+        m_managementList.Clear();
+    }
     public T GetManagement<T>() where T : BaseManagement
     {
         foreach (var management in m_managementList)
         {
             if (management is T typed)
-            {
                 return typed;
-            }
         }
 
         return null;
@@ -60,7 +46,7 @@ public class BattleManager : MonoBehaviour
     {
         foreach (var management in m_managementList)
         {
-            management.Update(Time.deltaTime);
+            management?.Update(Time.deltaTime);
         }
     }
 }

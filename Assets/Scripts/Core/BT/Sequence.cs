@@ -17,9 +17,7 @@ namespace Core.BT
             {
                 var result = child.Evaluate();
                 if (result != NodeState.Success)
-                {
                     return result;
-                }
             }
 
             return NodeState.Success;
