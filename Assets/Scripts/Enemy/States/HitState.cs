@@ -33,7 +33,7 @@ namespace Enemy.States
             m_elapsed += Time.deltaTime;
             if (m_elapsed >= HitDuration)
             {
-                m_machine.ChangeState(new IdleState(m_machine));
+                m_machine.ChangeState(EActorState.Idle);
             }
         }
 

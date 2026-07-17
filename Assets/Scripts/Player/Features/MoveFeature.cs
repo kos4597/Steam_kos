@@ -67,7 +67,7 @@ namespace Player
 
             if (ai.CurrentState.GetState() == EActorState.Jump && m_verticalVelocity <= 0f)
             {
-                ai.ChangeStateIfNeeded(EActorState.Fall, m => new FallState(m));
+                ai.ChangeState(EActorState.Fall);
             }
 
             bool grounded = IsGrounded;
@@ -89,7 +89,7 @@ namespace Player
                 EActorState currentState = ai.CurrentState.GetState();
                 if (currentState == EActorState.Idle || currentState == EActorState.Run)
                 {
-                    ai.ChangeStateIfNeeded(EActorState.Fall, m => new FallState(m));
+                    ai.ChangeState(EActorState.Fall);
                 }
             }
             m_wasGrounded = grounded;
@@ -189,7 +189,7 @@ namespace Player
             m_coyoteTimer = 0f;
             m_verticalVelocity = m_stat.JumpForce;
             m_groundSensor.Disable(m_stat.GroundSensorDisableDuration);
-            ai.ChangeStateIfNeeded(EActorState.Jump, m => new JumpState(m));
+            ai.ChangeState(EActorState.Jump);
         }
 
         public void JumpCanceled()
@@ -213,8 +213,8 @@ namespace Player
             m_horizontalVelocity = Owner.Direction.x * m_stat.RollSpeed;
             Owner.GetFeature<HitFeature>().SetInvincible(m_stat.RollInvincibleDuration);
             BattleManager.Instance.GetManagement<CameraManagement>()?.ZoomPulse(
-                Owner.transform, m_stat.RollZoomAmount, m_stat.RollSlowTimeScale, m_stat.RollSlowDuration);
-            ai.ChangeStateIfNeeded(EActorState.Roll, m => new RollState(m));
+                Owner.transform, m_stat.RollZoomAmount, m_stat.RollPanAmount, m_stat.RollSlowTimeScale, m_stat.RollSlowDuration);
+            ai.ChangeState(EActorState.Roll);
         }
 
         public void Move(Vector2 direction)

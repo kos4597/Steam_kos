@@ -49,17 +49,7 @@ namespace Management
             if (m_spawner == null || IsGameClear)
                 return;
 
-            m_aliveMonsters.RemoveAll(monster =>
-            {
-                if (monster == null)
-                    return true;
-
-                if (!monster.IsDead)
-                    return false;
-
-                UnityEngine.Object.Destroy(monster.gameObject);
-                return true;
-            });
+            m_aliveMonsters.RemoveAll(monster => monster == null || monster.IsDead);
 
             if (m_allWavesSpawned)
             {

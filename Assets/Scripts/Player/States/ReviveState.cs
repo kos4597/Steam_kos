@@ -36,7 +36,7 @@ namespace Player.States
         public void Update()
         {
             m_elapsed += Time.deltaTime;
-            m_machine.Owner.SetAlpha(Mathf.Clamp01(m_elapsed / FadeDuration));
+            m_machine.Owner.SetAlpha(FadeMath.FadeIn(m_elapsed, FadeDuration));
 
             if (m_elapsed >= FadeDuration)
             {
@@ -50,6 +50,6 @@ namespace Player.States
             m_machine.Owner.SetAlpha(1f);
         }
 
-        public EActorState GetState() => EActorState.Spawn;
+        public EActorState GetState() => EActorState.Revive;
     }
 }

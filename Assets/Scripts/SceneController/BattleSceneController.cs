@@ -14,7 +14,8 @@ public class BattleSceneController : SceneController
     private GameObject m_DeadObj = null;
     [SerializeField]
     private Transform m_PlayerSpawnPos = null;
-
+    [SerializeField] 
+    private GameObject[] m_HpObj = null;
     private SpawnManagement m_spawnManagement;
     private ActorManagement m_actorManagement;
 
@@ -52,6 +53,8 @@ public class BattleSceneController : SceneController
         if (m_actorManagement != null)
         {
             m_actorManagement.OnActorDead += HandleActorDead;
+            m_actorManagement.OnActorHit += HandleActorHit;
+            m_actorManagement.OnActorRevive += HandleActorRevive;
         }
 
         m_spawnManagement = BattleManager.Instance.GetManagement<SpawnManagement>();
@@ -73,6 +76,8 @@ public class BattleSceneController : SceneController
         if (m_actorManagement != null)
         {
             m_actorManagement.OnActorDead -= HandleActorDead;
+            m_actorManagement.OnActorHit -= HandleActorHit;
+            m_actorManagement.OnActorRevive -= HandleActorRevive;
         }
 
         if (m_spawnManagement == null)
@@ -87,6 +92,28 @@ public class BattleSceneController : SceneController
         if (actor is ActorPlayer)
         {
             HandleDeadObj();
+            ClearHpObj();
+        }
+    }
+
+    private void HandleActorHit(ActorBase actor)
+    {
+        if (actor is ActorPlayer)
+        {
+            HandleHpObj();
+        }
+    }
+
+    private void HandleActorRevive(ActorBase actor)
+    {
+        if (actor is ActorPlayer)
+        {
+            ResetHpObj();
+
+            if (m_DeadObj != null)
+            {
+                m_DeadObj.SetActive(false);
+            }
         }
     }
 
@@ -111,6 +138,49 @@ public class BattleSceneController : SceneController
         if (m_DeadObj != null)
         {
             m_DeadObj.SetActive(true);
+        }
+    }
+
+    private void HandleHpObj()
+    {
+        if (m_HpObj == null)
+            return;
+
+        for (int i = m_HpObj.Length - 1; i >= 0; i--)
+        {
+            if (m_HpObj[i] != null && m_HpObj[i].activeSelf)
+            {
+                m_HpObj[i].SetActive(false);
+                break;
+            }
+        }
+    }
+
+    private void ResetHpObj()
+    {
+        if (m_HpObj == null)
+            return;
+
+        foreach (var hpObj in m_HpObj)
+        {
+            if (hpObj != null)
+            {
+                hpObj.SetActive(true);
+            }
+        }
+    }
+
+    private void ClearHpObj()
+    {
+        if (m_HpObj == null)
+            return;
+
+        foreach (var hpObj in m_HpObj)
+        {
+            if (hpObj != null)
+            {
+                hpObj.SetActive(false);
+            }
         }
     }
 }

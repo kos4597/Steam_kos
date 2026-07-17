@@ -1,7 +1,4 @@
 using Actor;
-using Core.BT;
-using Core.FSM;
-using Enemy.States;
 using UnityEngine;
 
 namespace Enemy
@@ -30,7 +27,6 @@ namespace Enemy
         {
             m_data = data;
             SetSprite(sprite);
-            BuildBehaviorTree();
         }
 
         public void ChaseTarget(float speed)
@@ -65,6 +61,14 @@ namespace Enemy
             m_attackCooldownTimer = m_data.AttackCooldown;
         }
 
+        public void TickAttackCooldown(float deltaTime)
+        {
+            if (m_attackCooldownTimer > 0f)
+            {
+                m_attackCooldownTimer -= deltaTime;
+            }
+        }
+
         private Vector2 DirectionToTarget()
         {
             if (m_target == null)
@@ -73,53 +77,35 @@ namespace Enemy
             return m_target.position.x > transform.position.x ? Vector2.right : Vector2.left;
         }
 
-        private StateMachine<IEnemyStateContext> m_stateMachine;
-        private BTRunner m_btRunner;
+        protected override string GetActorKey() => $"Monster_{GetInstanceID()}";
+
+        protected override void SetupFeatures()
+        {
+            base.SetupFeatures();
+            AddFeature(new AIFeature(this));
+        }
 
         protected override void Awake()
         {
             base.Awake();
             m_Direction = Vector2.left;
-
-            m_stateMachine = new StateMachine<IEnemyStateContext>(this);
-            m_stateMachine.ChangeState(new IdleState(m_stateMachine));
-
-            m_btRunner = new BTRunner();
-
-            if (m_data != null)
-            {
-                BuildBehaviorTree();
-            }
-        }
-
-        private void BuildBehaviorTree()
-        {
-            m_btRunner.SetRoot(new Selector(new Node[]
-            {
-                EnemyBehaviorTreeFactory.GetAttackIfInRangeAction(m_stateMachine, m_data.AttackRange),
-                EnemyBehaviorTreeFactory.GetChaseIfInRangeAction(m_stateMachine, m_data.DetectionRange),
-                EnemyBehaviorTreeFactory.GetIdleFallbackAction(m_stateMachine)
-            }));
-        }
-
-        private void Update()
-        {
-            if (m_attackCooldownTimer > 0f)
-            {
-                m_attackCooldownTimer -= Time.deltaTime;
-            }
-
-            EActorState currentState = m_stateMachine.CurrentState?.GetState() ?? EActorState.None;
-            if (currentState != EActorState.Hit && currentState != EActorState.Attack)
-            {
-                m_btRunner.Tick();
-            }
-            m_stateMachine.Update();
         }
 
         public override void OnHit()
         {
-            m_stateMachine.ChangeState(new HitState(m_stateMachine));
+            base.OnHit();
+            GetFeature<AIFeature>().ChangeState(EActorState.Hit, forceReenter: true);
+        }
+
+        public override void OnDeath()
+        {
+            base.OnDeath();
+            GetFeature<AIFeature>().ChangeState(EActorState.Dead);
+        }
+
+        public void DestroySelf()
+        {
+            Destroy(gameObject);
         }
 
         private void OnDrawGizmosSelected()

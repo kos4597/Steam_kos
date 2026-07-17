@@ -1,4 +1,3 @@
-using System;
 using Actor;
 using Core.FSM;
 using Player.States;
@@ -13,9 +12,9 @@ namespace Player
 
         public IState CurrentState => m_stateMachine.CurrentState;
 
-        public bool CanAct => !IsAnyState(EActorState.Roll, EActorState.Block, EActorState.Hit, EActorState.Dead, EActorState.Spawn);
-        public bool CanBlock => !IsAnyState(EActorState.Roll, EActorState.Hit, EActorState.Dead, EActorState.Spawn);
-        public bool CanUseSkill => !IsAnyState(EActorState.Roll, EActorState.Block, EActorState.Attack, EActorState.Hit, EActorState.Dead, EActorState.Spawn);
+        public bool CanAct => !IsAnyState(EActorState.Roll, EActorState.Block, EActorState.Hit, EActorState.Dead, EActorState.Spawn, EActorState.Revive);
+        public bool CanBlock => !IsAnyState(EActorState.Roll, EActorState.Hit, EActorState.Dead, EActorState.Spawn, EActorState.Revive);
+        public bool CanUseSkill => !IsAnyState(EActorState.Roll, EActorState.Block, EActorState.Attack, EActorState.Hit, EActorState.Dead, EActorState.Spawn, EActorState.Revive);
 
         public AIFeature(ActorPlayer owner) : base(owner)
         {
@@ -25,7 +24,24 @@ namespace Player
         public override void Init()
         {
             m_stateMachine = new StateMachine<ActorPlayer>(m_player);
-            m_stateMachine.ChangeState(new SpawnState(m_stateMachine));
+            BuildFSM();
+            ChangeState(EActorState.Spawn);
+        }
+
+        private void BuildFSM()
+        {
+            m_stateMachine.AddState(new SpawnState(m_stateMachine));
+            m_stateMachine.AddState(new IdleState(m_stateMachine));
+            m_stateMachine.AddState(new MoveState(m_stateMachine));
+            m_stateMachine.AddState(new JumpState(m_stateMachine));
+            m_stateMachine.AddState(new FallState(m_stateMachine));
+            m_stateMachine.AddState(new RollState(m_stateMachine));
+            m_stateMachine.AddState(new BlockState(m_stateMachine));
+            m_stateMachine.AddState(new SkillState(m_stateMachine));
+            m_stateMachine.AddState(new AttackState(m_stateMachine));
+            m_stateMachine.AddState(new HitState(m_stateMachine));
+            m_stateMachine.AddState(new DeadState(m_stateMachine));
+            m_stateMachine.AddState(new ReviveState(m_stateMachine));
         }
 
         public override void UpdateFeature(float deltaTime)
@@ -33,29 +49,23 @@ namespace Player
             m_stateMachine.Update();
         }
 
-        public void ChangeState(Func<StateMachine<ActorPlayer>, IState> factory)
-        {
-            m_stateMachine.ChangeState(factory(m_stateMachine));
-        }
+        public TState GetState<TState>(EActorState state) where TState : IState => (TState)m_stateMachine.GetState(state);
 
-        public void ChangeStateIfNeeded(EActorState targetState, Func<StateMachine<ActorPlayer>, IState> factory)
+        public void ChangeState(EActorState state, bool forceReenter = false)
         {
-            if (m_stateMachine.CurrentState == null || m_stateMachine.CurrentState.GetState() != targetState)
-            {
-                m_stateMachine.ChangeState(factory(m_stateMachine));
-            }
+            m_stateMachine.ChangeState(state, forceReenter);
         }
 
         public void ChangeToMoveOrIdle(Vector2 moveInput)
         {
             if (Mathf.Abs(moveInput.x) > 0f)
             {
-                ChangeStateIfNeeded(EActorState.Run, m => new MoveState(m));
+                ChangeState(EActorState.Run);
             }
             else
             {
                 m_player.GetFeature<MoveFeature>()?.StopMove();
-                ChangeStateIfNeeded(EActorState.Idle, m => new IdleState(m));
+                ChangeState(EActorState.Idle);
             }
         }
 

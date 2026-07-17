@@ -7,6 +7,8 @@ namespace Management
     public class ActorManagement : BaseManagement
     {
         public event Action<ActorBase> OnActorDead;
+        public event Action<ActorBase> OnActorHit;
+        public event Action<ActorBase> OnActorRevive;
 
         private readonly Dictionary<string, ActorBase> m_actorDic = new();
 
@@ -42,6 +44,16 @@ namespace Management
         public void NotifyActorDead(ActorBase actor)
         {
             OnActorDead?.Invoke(actor);
+        }
+
+        public void NotifyActorHit(ActorBase actor)
+        {
+            OnActorHit?.Invoke(actor);
+        }
+
+        public void NotifyActorRevive(ActorBase actor)
+        {
+            OnActorRevive?.Invoke(actor);
         }
     }
 }

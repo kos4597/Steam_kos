@@ -4,6 +4,7 @@ public enum EActorState
 {
     None = -1,
     Spawn,
+    Revive,
     Idle,
     Run,
     Jump,

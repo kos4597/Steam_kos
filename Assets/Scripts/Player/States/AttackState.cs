@@ -5,11 +5,15 @@ namespace Player.States
     public class AttackState : IState
     {
         private readonly StateMachine<ActorPlayer> m_machine;
-        private readonly int m_comboStep;
+        private int m_comboStep;
 
-        public AttackState(StateMachine<ActorPlayer> machine, int comboStep)
+        public AttackState(StateMachine<ActorPlayer> machine)
         {
             m_machine = machine;
+        }
+
+        public void SetComboStep(int comboStep)
+        {
             m_comboStep = comboStep;
         }
 

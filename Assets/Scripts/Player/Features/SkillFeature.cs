@@ -54,7 +54,7 @@ namespace Player
 
             SpawnProjectile();
 
-            ai.ChangeStateIfNeeded(EActorState.Skill, m => new SkillState(m));
+            ai.ChangeState(EActorState.Skill);
         }
 
         private void SpawnProjectile()

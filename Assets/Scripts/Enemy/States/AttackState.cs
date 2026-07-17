@@ -41,7 +41,7 @@ namespace Enemy.States
 
             if (m_elapsed >= m_machine.Owner.Data.AttackDuration)
             {
-                m_machine.ChangeState(new IdleState(m_machine));
+                m_machine.ChangeState(EActorState.Idle);
             }
         }
 

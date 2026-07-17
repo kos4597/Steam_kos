@@ -25,6 +25,8 @@ namespace Player
         [SerializeField] private int m_attackComboCount = 3;
         [SerializeField] private float m_attackInputCooldown = 0.25f;
         [SerializeField] private float m_comboResetTime = 1f;
+        [SerializeField] private float m_attackShakeDuration = 0.1f;
+        [SerializeField] private float m_attackShakeMagnitude = 0.08f;
 
         [Header("Roll")]
         [FormerlySerializedAs("m_dashSpeed")] [SerializeField] private float m_rollSpeed = 15f;
@@ -32,6 +34,7 @@ namespace Player
         [FormerlySerializedAs("m_dashCooldown")] [SerializeField] private float m_rollCooldown = 0.5f;
         [SerializeField] private float m_rollInvincibleDuration = 0.3f;
         [SerializeField] private float m_rollZoomAmount = 1f;
+        [SerializeField] private float m_rollPanAmount = 1.5f;
         [SerializeField] private float m_rollSlowTimeScale = 0.35f;
         [SerializeField] private float m_rollSlowDuration = 0.25f;
 
@@ -61,12 +64,15 @@ namespace Player
         public int AttackComboCount => m_attackComboCount;
         public float AttackInputCooldown => m_attackInputCooldown;
         public float ComboResetTime => m_comboResetTime;
+        public float AttackShakeDuration => m_attackShakeDuration;
+        public float AttackShakeMagnitude => m_attackShakeMagnitude;
 
         public float RollSpeed => m_rollSpeed;
         public float RollDuration => m_rollDuration;
         public float RollCooldown => m_rollCooldown;
         public float RollInvincibleDuration => m_rollInvincibleDuration;
         public float RollZoomAmount => m_rollZoomAmount;
+        public float RollPanAmount => m_rollPanAmount;
         public float RollSlowTimeScale => m_rollSlowTimeScale;
         public float RollSlowDuration => m_rollSlowDuration;
 

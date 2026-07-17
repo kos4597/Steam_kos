@@ -14,16 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_moveSpeed: 5
   m_skinWidth: 0.02
-  m_groundCheckDistance: 0.1
   m_jumpForce: 8
   m_jumpCutMultiplier: 0.5
   m_coyoteTime: 0.1
   m_gravity: 25
   m_maxFallSpeed: 20
+  m_groundSensorDisableDuration: 0.2
   m_attackRange: 0.8
   m_attackSize: {x: 1, y: 1}
-  m_attackDamage: 10
   m_attackMaxDuration: 1
-  m_dashSpeed: 15
-  m_dashDuration: 0.2
-  m_dashCooldown: 0.5
+  m_attackComboCount: 3
+  m_attackInputCooldown: 0.25
+  m_comboResetTime: 1
+  m_attackShakeDuration: 0.1
+  m_attackShakeMagnitude: 0.1
+  m_rollSpeed: 15
+  m_rollDuration: 0.2
+  m_rollCooldown: 0.5
+  m_rollInvincibleDuration: 0.3
+  m_rollZoomAmount: 1.5
+  m_rollPanAmount: 1.5
+  m_rollSlowTimeScale: 0.3
+  m_rollSlowDuration: 1.5
+  m_parryWindow: 0.5
+  m_parryShakeDuration: 0.15
+  m_parryShakeMagnitude: 0.15
+  m_skillDamage: 3
+  m_skillDuration: 0.5
+  m_skillCooldown: 1.5

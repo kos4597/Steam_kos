@@ -17,6 +17,7 @@ namespace Management
         private float m_zoomDuration;
         private float m_zoomedOrthoSize;
         private Transform m_zoomTarget;
+        private float m_panDistance;
 
         public override void Init()
         {
@@ -51,8 +52,9 @@ namespace Management
 
             if (m_zoomTarget != null)
             {
-                Vector3 targetPos = new Vector3(m_zoomTarget.position.x, m_zoomTarget.position.y, m_originalLocalPosition.z);
-                m_cameraTransform.localPosition = Vector3.Lerp(m_originalLocalPosition, targetPos, pulse);
+                Vector2 toTarget = (Vector2)m_zoomTarget.position - (Vector2)m_originalLocalPosition;
+                Vector2 clampedOffset = Vector2.ClampMagnitude(toTarget, m_panDistance);
+                m_cameraTransform.localPosition = m_originalLocalPosition + (Vector3)(clampedOffset * pulse);
             }
 
             if (m_zoomTimer <= 0f)
@@ -119,9 +121,9 @@ namespace Management
             m_shakeMagnitude = magnitude;
         }
 
-        public void ZoomPulse(Transform target, float zoomAmount, float timeScale, float duration)
+        public void ZoomPulse(Transform target, float zoomAmount, float panAmount, float timeScale, float duration)
         {
-            if (m_camera == null || target == null)
+            if (m_camera == null)
                 return;
 
             m_isZooming = true;
@@ -129,6 +131,7 @@ namespace Management
             m_zoomDuration = duration;
             m_zoomedOrthoSize = Mathf.Max(1f, m_originalOrthoSize - zoomAmount);
             m_zoomTarget = target;
+            m_panDistance = panAmount;
 
             Time.timeScale = timeScale;
         }

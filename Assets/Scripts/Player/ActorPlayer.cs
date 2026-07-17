@@ -1,6 +1,5 @@
 using Actor;
 using Management;
-using Player.States;
 using UnityEngine;
 
 namespace Player
@@ -55,15 +54,18 @@ namespace Player
         public void OnAttackHit() => GetFeature<AttackFeature>().OnAttackHit();
         public void OnAttackFinished() => GetFeature<AttackFeature>().OnAttackFinished();
 
+        protected override string GetActorKey() => $"Player_{GetInstanceID()}";
+
         public override void OnHit()
         {
-            GetFeature<AIFeature>().ChangeState(m => new HitState(m));
+            base.OnHit();
+            GetFeature<AIFeature>().ChangeState(EActorState.Hit, forceReenter: true);
         }
 
         public override void OnDeath()
         {
             base.OnDeath();
-            GetFeature<AIFeature>().ChangeState(m => new DeadState(m));
+            GetFeature<AIFeature>().ChangeState(EActorState.Dead);
         }
 
         public void SetRespawnPoint(Transform point)
@@ -77,6 +79,8 @@ namespace Player
             GetFeature<MoveFeature>().ResetState();
 
             transform.position = m_respawnPoint != null ? m_respawnPoint.position : transform.position;
+
+            BattleManager.Instance.GetManagement<ActorManagement>()?.NotifyActorRevive(this);
         }
 
         private void OnDrawGizmosSelected()

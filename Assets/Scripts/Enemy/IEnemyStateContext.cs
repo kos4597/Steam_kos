@@ -12,5 +12,7 @@ namespace Enemy
         void ChaseTarget(float speed);
         void SpawnAttackProjectile();
         void StartAttackCooldown();
+        void SetAlpha(float alpha);
+        void DestroySelf();
     }
 }

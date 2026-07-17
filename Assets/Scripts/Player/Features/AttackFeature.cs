@@ -1,5 +1,5 @@
 using Actor;
-using Core.FSM;
+using Management;
 using Player.States;
 using UnityEngine;
 
@@ -54,7 +54,8 @@ namespace Player
             m_timeSinceAttackInput = 0f;
             m_attackElapsed = 0f;
 
-            ai.ChangeState(m => new AttackState(m, m_comboStep));
+            ai.GetState<AttackState>(EActorState.Attack).SetComboStep(m_comboStep);
+            ai.ChangeState(EActorState.Attack, forceReenter: true);
         }
 
         public void OnAttackHit()
@@ -80,6 +81,7 @@ namespace Player
             if (closest != null)
             {
                 closest.TakeDamage(1);
+                BattleManager.Instance.GetManagement<CameraManagement>()?.Shake(m_stat.AttackShakeDuration, m_stat.AttackShakeMagnitude);
             }
         }
 

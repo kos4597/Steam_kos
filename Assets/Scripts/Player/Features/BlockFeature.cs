@@ -51,7 +51,7 @@ namespace Player
             IsBlocking = true;
             m_blockElapsed = 0f;
             Owner.GetFeature<MoveFeature>().StopMove();
-            ai.ChangeStateIfNeeded(EActorState.Block, m => new BlockState(m));
+            ai.ChangeState(EActorState.Block);
         }
 
         public void BlockCanceled()

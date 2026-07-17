@@ -40,9 +40,9 @@ namespace Actor
             BattleManager.Instance.GetManagement<ActorManagement>()?.UnregisterActor(GetActorKey());
         }
 
-        private string GetActorKey() => GetInstanceID().ToString();
+        protected virtual string GetActorKey() => $"Actor_{GetInstanceID()}";
 
-        private void Update()
+        protected virtual void Update()
         {
             foreach (var feature in m_featureOrder)
             {
@@ -50,7 +50,7 @@ namespace Actor
             }
         }
 
-        private void FixedUpdate()
+        protected virtual void FixedUpdate()
         {
             foreach (var feature in m_featureOrder)
             {
@@ -82,7 +82,10 @@ namespace Actor
             GetFeature<HitFeature>()?.TakeDamage(amount);
         }
 
-        public virtual void OnHit() { }
+        public virtual void OnHit()
+        {
+            BattleManager.Instance.GetManagement<ActorManagement>()?.NotifyActorHit(this);
+        }
 
         public virtual void OnDeath()
         {

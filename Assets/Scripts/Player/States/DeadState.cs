@@ -46,12 +46,11 @@ namespace Player.States
                 return;
             }
 
-            float alpha = Mathf.Clamp01(1f - m_elapsed / FadeDuration);
-            m_machine.Owner.SetAlpha(alpha);
+            m_machine.Owner.SetAlpha(FadeMath.FadeOut(m_elapsed, FadeDuration));
 
             if (m_elapsed >= FadeDuration)
             {
-                m_machine.Owner.GetFeature<AIFeature>().ChangeState(m => new ReviveState(m));
+                m_machine.Owner.GetFeature<AIFeature>().ChangeState(EActorState.Revive);
             }
         }
 
